@@ -2,6 +2,7 @@
 
 import {
   AirVent,
+  BatteryCharging,
   Droplets,
   Fan,
   Flame,
@@ -156,13 +157,18 @@ export default function ApplianceSimulator({
   return (
     <section className="panel p-5 sm:p-6" aria-labelledby="appliances-title">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-        <div className="min-w-56 flex-1">
-          <h2 id="appliances-title" className="text-[18px] font-semibold text-ink">
-            Load-Shifting Simulator
-          </h2>
-          <p className="mt-0.5 text-[13px] text-muted">
-            Move heavy loads out of the evening peak, trim hours, and watch the bill respond.
-          </p>
+        <div className="flex min-w-56 flex-1 items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C242C] text-[#22C55E] ring-1 ring-white/[0.07]">
+            <Plug className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          </span>
+          <div>
+            <h2 id="appliances-title" className="text-[18px] font-semibold text-ink">
+              Load-Shifting Simulator
+            </h2>
+            <p className="mt-0.5 text-[13px] text-muted">
+              Move heavy loads out of the evening peak, trim hours, and watch the bill respond.
+            </p>
+          </div>
         </div>
         <AddApplianceToggle ref={headerToggleRef} open={adding} panelId={panelId} onToggle={toggleAdding} />
       </div>
@@ -229,9 +235,9 @@ function AddApplianceToggle({
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
       onClick={(e) => onToggle(e.currentTarget)}
-      className="btn shrink-0 aria-expanded:transform-none aria-expanded:bg-none aria-expanded:bg-well aria-expanded:shadow-[var(--shadow-pressed)]"
+      className="btn btn-outline-lit shrink-0 aria-expanded:bg-well aria-expanded:text-white aria-expanded:shadow-[var(--shadow-pressed)]"
     >
-      <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
       Add Appliance
     </button>
   );
@@ -275,7 +281,7 @@ function AddAppliancePanel({
   };
 
   return (
-    <div id={id} role="region" aria-labelledby={titleId} onKeyDown={handleKeyDown} className="well mt-4 p-4">
+    <div id={id} role="region" aria-labelledby={titleId} onKeyDown={handleKeyDown} className="well mt-4 rounded-2xl p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-48 flex-1">
           <h3 id={titleId} className="text-[15px] font-semibold text-ink">
@@ -292,7 +298,7 @@ function AddAppliancePanel({
 
       <h4 className="eyebrow mt-4">Presets</h4>
       <div className="@container mt-2">
-        <ul className="grid grid-cols-1 gap-2 @[28rem]:grid-cols-2 @[38rem]:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2.5 @[28rem]:grid-cols-2 @[38rem]:grid-cols-3">
           {APPLIANCE_PRESETS.map((preset, i) => (
             <li key={preset.key}>
               <PresetButton
@@ -329,8 +335,15 @@ function PresetButton({
 }) {
   const Icon = ICONS[preset.icon] ?? Plug;
   return (
-    <button ref={ref} type="button" onClick={onClick} className="btn w-full justify-start gap-3 py-2 text-left">
-      <Icon className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.5} aria-hidden />
+    <button
+      ref={ref}
+      type="button"
+      onClick={onClick}
+      className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl border border-white/[0.06] bg-[#1B232B] px-3.5 py-2.5 text-left transition-all hover:border-[#22C55E]/40 hover:bg-[#222B35]"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#242E38] text-slate-300">
+        <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-semibold leading-snug text-ink">
           <span className="sr-only">Add </span>
@@ -340,7 +353,9 @@ function PresetButton({
           {formatDecimal(preset.defaultKw)} kW · {formatDecimal(preset.defaultHours)} h/day
         </span>
       </span>
-      <Plus className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} aria-hidden />
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1DB954]/15 text-[#4ADE80]">
+        <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+      </span>
     </button>
   );
 }
@@ -494,7 +509,7 @@ function CustomApplianceForm({
 
       <div className="mt-4 flex justify-end">
         <button type="submit" className="btn btn-lit w-full @[26rem]:w-auto">
-          <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+          <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           Add custom appliance
         </button>
       </div>
@@ -560,9 +575,9 @@ function DraftField({
           step={step}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`w-full min-w-0 bg-transparent px-3 text-[15px] text-ink placeholder:text-muted/60 ${isNumber ? "num font-medium" : ""}`}
+          className={`w-full min-w-0 bg-transparent px-3.5 text-[15px] text-ink placeholder:text-muted/60 ${isNumber ? "num font-medium" : ""}`}
         />
-        {suffix ? <span className="shrink-0 pr-3 text-[11px] font-semibold tracking-wide text-muted">{suffix}</span> : null}
+        {suffix ? <span className="shrink-0 pr-3.5 text-[11px] font-semibold tracking-wide text-muted">{suffix}</span> : null}
       </div>
       {error ? (
         <p id={errorId} className="mt-1 text-[13px] text-hot-soft">
@@ -589,16 +604,21 @@ function BatteryAllocationSlider({
   const notchLeft = `calc(${BASELINE_BATTERY_SHARE}% + ${THUMB_W / 2 - (THUMB_W * BASELINE_BATTERY_SHARE) / 100}px)`;
 
   return (
-    <div className="well mt-4 p-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <label htmlFor="battery-allocation" className="text-[13px] font-semibold text-ink">
-          Battery Evening Peak Allocation{" "}
-          <span className="num font-medium text-muted">({formatDecimal(capacityKwh)} kWh battery)</span>
+    <div className="mt-4 rounded-2xl border border-[#22C55E]/25 bg-gradient-to-br from-[#14261E] via-[#141D1A] to-[#141A20] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor="battery-allocation" className="flex items-center gap-2.5 text-[13px] font-semibold text-ink">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#4ADE80]">
+            <BatteryCharging className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          </span>
+          <span>
+            Battery Evening Peak Allocation{" "}
+            <span className="num font-medium text-muted">({formatDecimal(capacityKwh)} kWh battery)</span>
+          </span>
         </label>
         <span className="num text-[24px] font-semibold leading-none text-lit-soft">{value}%</span>
       </div>
 
-      <div className="relative mt-1">
+      <div className="relative mt-1.5">
         <input
           id="battery-allocation"
           type="range"
@@ -626,12 +646,12 @@ function BatteryAllocationSlider({
         <span className="absolute right-0">100%</span>
       </div>
 
-      <p className="mt-3 text-[13px] text-muted">
+      <p className="mt-3 text-[13px] text-slate-300">
         {belowBaseline ? (
           <>No extra shaving: your bill already reflects about {BASELINE_BATTERY_SHARE}% evening battery use.</>
         ) : (
           <>
-            Est. <strong className="num font-semibold text-ink">{formatDecimal(offsetKwh)} kWh/month</strong> of extra peak shaved (above the{" "}
+            Est. <strong className="num font-semibold text-[#4ADE80]">{formatDecimal(offsetKwh)} kWh/month</strong> of extra peak shaved (above the{" "}
             {BASELINE_BATTERY_SHARE}% baseline, 85% efficiency).
           </>
         )}
@@ -653,32 +673,42 @@ function ApplianceCard({
   const monthlyKwh = a.currentKw * a.simulatedHoursPerDay * a.daysPerMonth;
   const baselineKwh = a.currentKw * a.baselineHoursPerDay * a.daysPerMonth;
   const inPeak = a.simulatedWindow === "active_peak";
+  const inSolar = a.simulatedWindow === "solar_daytime";
   const shifted = a.simulatedWindow !== a.baselineWindow;
   const poweredDown = shifted && !inPeak;
   const hoursChanged = a.simulatedHoursPerDay !== a.baselineHoursPerDay;
 
   const setKw = (kw: number) => onChange({ currentKw: round2(Math.min(a.maxKw, Math.max(a.minKw, kw))) });
 
-  // Energised (in peak): rose bar + warm inner edge-light. Shifted out: lower, muted slab.
   const surface = inPeak
-    ? "bg-panel-alt shadow-[inset_4px_0_0_var(--rose),inset_22px_0_26px_-18px_rgba(244,63,94,0.38),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_-1px_0_rgba(0,0,0,0.5),1px_2px_2px_rgba(0,0,0,0.55),6px_14px_28px_-12px_rgba(0,0,0,0.7)]"
+    ? "bg-[#192129] border border-[#FB7185]/35 shadow-[inset_3px_0_0_0_#FB7185]"
     : poweredDown
-      ? "bg-[#0e1524] shadow-[var(--shadow-panel-low)]"
-      : "bg-panel-alt shadow-[var(--shadow-panel)]";
+      ? "bg-[#12181E] border border-[#22C55E]/25"
+      : inSolar
+        ? "bg-[#192129] border border-[#22C55E]/25"
+        : "bg-[#192129] border border-white/[0.07]";
+
+  const iconTone = inPeak
+    ? "bg-[#FB7185]/15 text-[#FB7185] ring-1 ring-[#FB7185]/30"
+    : inSolar
+      ? "bg-[#22C55E]/15 text-[#4ADE80] ring-1 ring-[#22C55E]/30"
+      : "bg-[#242E38] text-slate-300 ring-1 ring-white/[0.06]";
 
   return (
     <article
-      className={`@container h-full rounded-[10px] p-4 transition-[box-shadow,background-color] duration-200 ease-machine ${surface}`}
+      className={`@container h-full rounded-2xl p-4 transition-[border-color,box-shadow,background-color] duration-200 ease-machine ${surface}`}
     >
       {/* Remove stays top-right. Narrow cards (phones, the 2-column xl grid) drop the kWh badge
           under the name so the name keeps a readable width; wider cards put it beside the button. */}
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 @[26rem]:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 @[26rem]:grid-cols-[minmax(0,1fr)_auto_auto]">
         {/* min-height matches the remove button so a one-line name stays centred with it */}
         <div className="col-start-1 row-start-1 flex min-h-11 min-w-0 items-center gap-2.5 lg:min-h-9">
-          <Icon className={`h-5 w-5 shrink-0 ${inPeak ? "text-hot-soft" : "text-muted"}`} strokeWidth={1.5} aria-hidden />
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${iconTone}`}>
+            <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden />
+          </span>
           <h3 className="text-[15px] font-semibold leading-tight text-ink wrap-anywhere">{a.name}</h3>
         </div>
-        <span className="well num col-start-1 row-start-2 justify-self-start whitespace-nowrap px-2 py-1 text-[13px] font-medium text-ink @[26rem]:col-start-2 @[26rem]:row-start-1 @[26rem]:self-center">
+        <span className="num col-start-1 row-start-2 justify-self-start whitespace-nowrap rounded-full border border-white/[0.08] bg-[#0F1419] px-2.5 py-1 text-[12px] font-medium text-ink @[26rem]:col-start-2 @[26rem]:row-start-1 @[26rem]:self-center">
           {formatDecimal(monthlyKwh)} <span className="text-[11px] text-muted">kWh/mo</span>
         </span>
         <button
@@ -751,7 +781,7 @@ function ApplianceCard({
             value={a.simulatedHoursPerDay}
             onChange={(e) => onChange({ simulatedHoursPerDay: Number(e.target.value) })}
             className="slider min-w-0"
-            style={sliderStyle(a.simulatedHoursPerDay, a.minHours, a.maxHours, "#64748b")}
+            style={sliderStyle(a.simulatedHoursPerDay, a.minHours, a.maxHours, inSolar ? "#22c55e" : inPeak ? "#fb7185" : "#64748b")}
           />
           <span className="num w-14 shrink-0 text-right text-[13px] font-medium text-ink">
             {formatDecimal(a.simulatedHoursPerDay)} h
@@ -759,7 +789,7 @@ function ApplianceCard({
         </div>
       </div>
 
-      <div className="@container mt-2">
+      <div className="@container mt-2.5">
         <SegmentedControl
           ariaLabel={`${a.name} usage window`}
           options={WINDOW_OPTIONS}
@@ -771,7 +801,7 @@ function ApplianceCard({
       </div>
 
       {shifted ? (
-        <p className={`mt-2 text-[13px] font-medium ${inPeak ? "text-hot-soft" : "text-lit-soft"}`}>
+        <p className={`mt-2.5 text-[13px] font-medium ${inPeak ? "text-hot-soft" : "text-lit-soft"}`}>
           Shifted from {WINDOW_LABEL[a.baselineWindow]} → {WINDOW_LABEL[a.simulatedWindow]}
         </p>
       ) : null}

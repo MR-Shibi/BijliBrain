@@ -22,11 +22,11 @@ type StepState = "below" | "current" | "current-lit" | "dropped" | "above";
 
 /** Faces lit from the top-left: cap lightest, front mid, right side darkest. */
 const FACES: Record<StepState, { top: string; front: string; side: string }> = {
-  below: { top: "#3a4a6b", front: "#26334f", side: "#172036" },
-  current: { top: "#cbd5e1", front: "#475569", side: "#283548" },
-  "current-lit": { top: "#34d399", front: "#0b6b4f", side: "#064e3b" },
-  dropped: { top: "#1c2740", front: "#141c30", side: "#0c1322" },
-  above: { top: "#1a2338", front: "#131b2d", side: "#0b111f" },
+  below: { top: "#323f4d", front: "#222c36", side: "#171f26" },
+  current: { top: "#e2e8f0", front: "#4b5866", side: "#2d3742" },
+  "current-lit": { top: "#4ade80", front: "#1db954", side: "#12803a" },
+  dropped: { top: "#1e2730", front: "#161d24", side: "#10151a" },
+  above: { top: "#1b232b", front: "#141a20", side: "#0e1318" },
 };
 
 interface SlabStaircaseProps {
@@ -48,7 +48,7 @@ export default function SlabStaircase({ baselineUnits, simulatedUnits, className
   return (
     <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label={label} className={className}>
       {/* floor line */}
-      <line x1={0} y1={BASE_Y + 0.5} x2={VIEW_W} y2={BASE_Y + 0.5} stroke="#1e293b" />
+      <line x1={0} y1={BASE_Y + 0.5} x2={VIEW_W} y2={BASE_Y + 0.5} stroke="#242e38" />
 
       {DOMESTIC_SLABS.map((slab, i) => {
         const x = LEFT + i * PITCH;
@@ -67,7 +67,7 @@ export default function SlabStaircase({ baselineUnits, simulatedUnits, className
               <path
                 d={`M ${x} ${BASE_Y - SUNK_H} V ${BASE_Y - full} H ${x + COL_W} V ${BASE_Y - SUNK_H}`}
                 fill="none"
-                stroke="#475569"
+                stroke="#4b5866"
                 strokeWidth={1}
                 strokeDasharray="3 3"
               />
@@ -93,7 +93,7 @@ export default function SlabStaircase({ baselineUnits, simulatedUnits, className
                 fontSize={11}
                 fontWeight={600}
                 letterSpacing="0.08em"
-                fill={dropped ? "#34d399" : "#f8fafc"}
+                fill={dropped ? "#4ade80" : "#f8fafc"}
               >
                 NOW
               </text>

@@ -65,9 +65,9 @@ export default function NumberField({
           value={draft}
           onChange={(e) => commit(e.target.value)}
           onBlur={() => setDraft(String(value))}
-          className="num w-full min-w-0 bg-transparent px-3 text-[15px] font-medium text-ink"
+          className="num w-full min-w-0 bg-transparent px-3.5 text-[15px] font-medium text-ink"
         />
-        {suffix ? <span className="pr-3 text-[11px] font-semibold tracking-wide text-muted">{suffix}</span> : null}
+        {suffix ? <span className="pr-3.5 text-[11px] font-semibold tracking-wide text-muted">{suffix}</span> : null}
       </div>
       {hint ? <p className="mt-1 text-[11px] text-muted">{hint}</p> : null}
     </div>

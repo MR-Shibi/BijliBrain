@@ -148,15 +148,14 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
   const monthValid = fields ? isValidBillingMonth(fields.billingMonth) : false;
 
   return (
-    // Dimmed, non-blurred backdrop: the room goes dark, the slab stays sharp.
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(3,5,10,0.78)] p-4 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ocr-modal-title"
-        className="w-full max-w-2xl rounded-[14px] bg-panel-alt shadow-[inset_0_1px_0_rgba(255,255,255,0.09),inset_1px_0_0_rgba(255,255,255,0.04),inset_0_-1px_0_rgba(0,0,0,0.5),2px_4px_6px_rgba(0,0,0,0.6),18px_36px_80px_-16px_rgba(0,0,0,0.85)] outline-none"
+        className="w-full max-w-2xl rounded-[28px] border border-white/10 bg-[#141A20] shadow-[0_24px_64px_rgba(0,0,0,0.8)] outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-hairline p-5">
@@ -175,7 +174,7 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
 
         <div className="p-5">
           {error ? (
-            <p role="alert" className="mb-4 flex items-start gap-2 rounded-lg bg-hot-fill px-3 py-2 text-[13px] font-medium text-hot-soft">
+            <p role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-[#FB7185]/30 bg-hot-fill px-3.5 py-2.5 text-[13px] font-medium text-hot-soft">
               <TriangleExclamationPoint className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
               {error}
             </p>
@@ -190,11 +189,13 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
                 }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
-                className={`well flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed px-4 py-9 text-center transition-colors duration-200 ease-machine focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-lit-soft ${
-                  dragging ? "border-lit-soft" : "border-input-border hover:border-[#64748b]"
+                className={`well flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-9 text-center transition-colors duration-200 ease-machine focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-lit-soft ${
+                  dragging ? "border-[#22C55E] bg-[#1DB954]/10" : "border-white/[0.12] hover:border-white/25"
                 }`}
               >
-                <FileUp className="h-7 w-7 text-muted" strokeWidth={1.5} aria-hidden />
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1C242C] text-[#22C55E] ring-1 ring-white/[0.08]">
+                  <FileUp className="h-6 w-6" strokeWidth={1.5} aria-hidden />
+                </span>
                 <span className="text-[15px] font-semibold text-ink">
                   {file ? file.name : "Drop a bill photo or PDF here, or click to choose"}
                 </span>
@@ -204,12 +205,12 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
                 <input type="file" accept={UPLOAD_ACCEPT} className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
               </label>
 
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                 <button type="button" onClick={() => runExtraction("file")} disabled={!file} className="btn btn-lit flex-1">
-                  <ScanText className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  <ScanText className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                   Read Bill
                 </button>
-                <button type="button" onClick={() => runExtraction("demo")} className="btn flex-1">
+                <button type="button" onClick={() => runExtraction("demo")} className="btn btn-outline-lit flex-1">
                   Try Sample Extraction (no file)
                 </button>
               </div>
@@ -222,20 +223,20 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
 
           {phase === "parsing" ? (
             <div className="flex flex-col items-center gap-3 py-12 text-muted" aria-live="polite">
-              <Loader2 className="h-7 w-7 animate-spin text-lit-soft" strokeWidth={1.5} aria-hidden />
+              <Loader2 className="h-7 w-7 animate-spin text-[#22C55E]" strokeWidth={1.75} aria-hidden />
               <p className="text-[15px] font-semibold text-ink">Reading your bill…</p>
             </div>
           ) : null}
 
           {phase === "review" && fields && meta ? (
             <>
-              <div className="rounded-[10px] bg-lit-deep p-4 shadow-[inset_3px_0_0_var(--emerald),inset_0_1px_0_rgba(255,255,255,0.05)]">
+              <div className="rounded-2xl border border-[#22C55E]/30 bg-lit-deep p-4 shadow-[inset_3px_0_0_#22C55E]">
                 <p className="flex items-start gap-2 text-[15px] font-semibold text-ink">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lit-soft" strokeWidth={1.5} aria-hidden />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lit-soft" strokeWidth={1.75} aria-hidden />
                   We found these values — please confirm or edit before calculating
                 </p>
                 {meta.fallbackUsed ? (
-                  <span className="ml-7 mt-2 inline-block rounded-full bg-peak-fill px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-peak-soft">
+                  <span className="ml-7 mt-2 inline-block rounded-full bg-peak-fill px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-peak-soft ring-1 ring-[#F59E0B]/30">
                     Demo values
                   </span>
                 ) : (
@@ -243,7 +244,7 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
                 )}
               </div>
               {meta.fallbackUsed && meta.notes ? (
-                <p className="mt-3 flex items-start gap-2 rounded-lg bg-peak-fill px-3 py-2 text-[13px] font-medium text-peak-soft">
+                <p className="mt-3 flex items-start gap-2 rounded-xl border border-[#F59E0B]/30 bg-peak-fill px-3.5 py-2.5 text-[13px] font-medium text-peak-soft">
                   <TriangleExclamationPoint className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
                   {meta.notes}
                 </p>
@@ -278,7 +279,7 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
                         const season = seasonForMonth(billingMonth);
                         setFields((prev) => (prev ? { ...prev, billingMonth, ...(season ? { season } : {}) } : prev));
                       }}
-                      className="num w-full bg-transparent px-3 text-[15px] font-medium text-ink"
+                      className="num w-full bg-transparent px-3.5 text-[15px] font-medium text-ink"
                     />
                   </div>
                 </div>
@@ -301,7 +302,7 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
               </div>
 
               {unitsMismatch || billMismatch || !monthValid ? (
-                <ul className="mt-4 space-y-1 rounded-lg bg-peak-fill px-3 py-2 text-[13px] text-peak-soft">
+                <ul className="mt-4 space-y-1 rounded-xl border border-[#F59E0B]/30 bg-peak-fill px-3.5 py-2.5 text-[13px] text-peak-soft">
                   {unitsMismatch ? (
                     <li>
                       Peak + off-peak (<span className="num">{fields.unitsPeak + fields.unitsOffPeak}</span>) doesn&apos;t equal total units (
@@ -315,7 +316,7 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
                 </ul>
               ) : null}
 
-              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => {
@@ -328,7 +329,7 @@ export default function OcrUploadModal({ onClose, onApply, fallbackMonth }: OcrU
                   Upload a different bill
                 </button>
                 <button type="button" onClick={() => onApply(fields)} disabled={!monthValid} className="btn btn-lit">
-                  <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+                  <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                   Confirm &amp; Apply to Simulator
                 </button>
               </div>

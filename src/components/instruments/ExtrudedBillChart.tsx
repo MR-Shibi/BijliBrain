@@ -95,8 +95,8 @@ export default function ExtrudedBillChart({ columns }: ExtrudedBillChartProps) {
 
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={PLOT.left} y1={y(t) + 0.5} x2={PLOT.right} y2={y(t) + 0.5} stroke={t === 0 ? "#334155" : "#1e293b"} />
-            <text x={PLOT.left - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fontFamily="var(--font-mono)" fill="#94a3b8">
+            <line x1={PLOT.left} y1={y(t) + 0.5} x2={PLOT.right} y2={y(t) + 0.5} stroke={t === 0 ? "#2e3945" : "#1c242c"} />
+            <text x={PLOT.left - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fontFamily="var(--font-mono)" fill="#8e9aa6">
               {compact(t)}
             </text>
           </g>
@@ -159,7 +159,7 @@ export default function ExtrudedBillChart({ columns }: ExtrudedBillChartProps) {
 
       {activeColumn && active !== null ? (
         <div
-          className="panel-alt pointer-events-none absolute top-3 z-10 w-56 -translate-x-1/2 p-3 text-[13px]"
+          className="pointer-events-none absolute top-3 z-10 w-56 -translate-x-1/2 rounded-2xl border border-white/10 bg-[#0F1419]/95 p-3 text-[13px] shadow-2xl backdrop-blur-md"
           style={{ left: `${((PLOT.left + slot * (active + 0.5)) / VIEW_W) * 100}%` }}
         >
           <p className="font-semibold text-ink">{activeColumn.name}</p>

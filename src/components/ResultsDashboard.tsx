@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ShieldCheck, TriangleExclamationPoint } from "lucide-react";
+import { ChevronDown, ShieldCheck, Sparkles, TrendingDown, TriangleExclamationPoint } from "lucide-react";
 import ExtrudedBillChart, { ENERGY_COLOR, TAXES_COLOR, type BillColumn } from "@/components/instruments/ExtrudedBillChart";
 import SlabStaircase from "@/components/instruments/SlabStaircase";
 import TiltPanel from "@/components/instruments/TiltPanel";
@@ -34,28 +34,69 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
 
   const unitsToProtected = simulated.netBillableUnits - PROTECTED_SLAB_LIMIT;
 
+  const mixSegments = [
+    { label: "Peak", value: simulated.peakGridUnits, color: "#fb7185" },
+    { label: "Off-Peak", value: simulated.offPeakGridUnits, color: "#3b82f6" },
+    { label: "Solar", value: simulated.solarSelfConsumedAddedKwh, color: "#22c55e" },
+    { label: "Battery", value: simulated.batteryPeakOffsetKwh, color: "#facc15" },
+  ].filter((seg) => seg.value > 0);
+  const mixTotal = mixSegments.reduce((sum, seg) => sum + seg.value, 0);
+
   return (
     <section className="space-y-5" aria-labelledby="results-title">
       <h2 id="results-title" className="sr-only">
         Simulation results
       </h2>
 
-      {/* Hero savings: the only panel with an emerald edge-light */}
+      {/* Hero savings card */}
       <TiltPanel>
-        <div className="panel relative overflow-hidden p-5 shadow-[inset_0_2px_0_var(--emerald),inset_0_14px_22px_-16px_rgba(16,185,129,0.35),inset_0_-1px_0_rgba(0,0,0,0.5),1px_2px_2px_rgba(0,0,0,0.55),8px_18px_40px_-12px_rgba(0,0,0,0.7)] sm:p-6">
-          <p className="eyebrow !text-lit-soft">Likely monthly energy savings</p>
+        <div className="relative overflow-hidden rounded-[26px] border border-white/[0.08] bg-gradient-to-br from-[#1C252E] via-[#141A20] to-[#11161C] p-5 shadow-[0_16px_40px_rgba(0,0,0,0.48)] sm:p-6">
+          <svg
+            aria-hidden
+            viewBox="0 0 260 180"
+            fill="none"
+            className="pointer-events-none absolute -right-8 -top-6 h-48 w-64 opacity-[0.09]"
+          >
+            <path d="M10 150C70 80 140 165 250 35" stroke="#22C55E" strokeWidth="1.75" />
+            <path d="M20 170C85 100 155 180 260 55" stroke="white" strokeWidth="1.25" />
+            <path d="M0 125C60 55 130 140 240 15" stroke="white" strokeWidth="1.25" />
+          </svg>
 
-          {/* engraved KPI plate */}
-          <div className="mt-3 rounded-[10px] bg-[#0d1424] px-4 py-4 shadow-[inset_0_1px_2px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(0,0,0,0.3),0_1px_0_rgba(255,255,255,0.05)]">
-            <p className="num flex flex-wrap items-baseline gap-x-2 leading-none" aria-live="polite">
-              <span className="text-[24px] font-medium text-muted">Rs.</span>
-              <span className="text-[40px] font-semibold tracking-tight text-lit-soft sm:text-[60px]">{figure(range.likely)}</span>
-              <span className="text-[18px] font-medium text-muted">/mo</span>
-            </p>
+          <div className="relative flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1DB954]/15 text-[#4ADE80] ring-1 ring-[#22C55E]/35">
+              <TrendingDown className="h-4 w-4" strokeWidth={2} aria-hidden />
+            </span>
+            <p className="eyebrow !text-slate-300">Likely monthly energy savings</p>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="well p-3">
+          <p className="num relative mt-3 flex flex-wrap items-baseline gap-x-2 leading-none" aria-live="polite">
+            <span className="text-[22px] font-medium text-muted">Rs.</span>
+            <span className="text-[40px] font-bold tracking-tight text-[#4ADE80] sm:text-[54px]">{figure(range.likely)}</span>
+            <span className="text-[18px] font-medium text-muted">/mo</span>
+          </p>
+
+          {/* 3 mini accent chips */}
+          <div className="relative mt-4 grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-white/[0.08] bg-gradient-to-br from-[#1E293B] via-[#17202A] to-[#0F172A] px-2.5 py-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Slab</p>
+              <p className="num mt-0.5 truncate text-xs font-bold text-white">{simulated.slabLabel}</p>
+            </div>
+            <div className="rounded-xl border border-[#FB7185]/20 bg-gradient-to-br from-[#2C1A24] via-[#1D1622] to-[#14151D] px-2.5 py-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-rose-200/80">Peak</p>
+              <p className="num mt-0.5 truncate text-xs font-bold text-white">
+                {formatUnits(baseline.peakGridUnits)} → {formatUnits(simulated.peakGridUnits)}u
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#22C55E]/25 bg-gradient-to-br from-[#132A21] via-[#12201C] to-[#101816] px-2.5 py-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">Reduced</p>
+              <p className="num mt-0.5 truncate text-xs font-bold text-[#4ADE80]">
+                −{formatUnits(result.peakUnitsReduced)}u
+              </p>
+            </div>
+          </div>
+
+          <div className="relative mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-white/[0.06] bg-[#1B232B]/90 p-3">
               <p className="eyebrow">Conservative – Optimistic</p>
               <p className="num mt-1 text-[15px] font-medium leading-snug text-ink">
                 <span className="whitespace-nowrap">{formatPkr(range.conservative)} –</span>{" "}
@@ -64,8 +105,14 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
                   <span className="text-[13px] text-muted">/mo</span>
                 </span>
               </p>
+              <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-[#26303A]" aria-hidden>
+                <span className="h-full w-[42%] bg-[#22C55E]" />
+                <span className="h-full w-[22%] bg-[#FACC15]" />
+                <span className="h-full w-[20%] bg-[#F97316]" />
+                <span className="h-full w-[16%] bg-[#3B82F6]" />
+              </div>
             </div>
-            <div className="well p-3">
+            <div className="rounded-2xl border border-white/[0.06] bg-[#1B232B]/90 p-3">
               <p className="eyebrow">Annualized If Pattern Continues</p>
               <p className="num mt-1 text-[15px] font-medium leading-snug text-ink">
                 {formatPkr(result.annualizedEnergySavingsLikely)}
@@ -75,23 +122,27 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
           </div>
 
           {costIncrease > 0 ? (
-            <p className="mt-3 flex items-center gap-2 rounded-lg bg-hot-fill px-3 py-2 text-[13px] font-medium text-hot-soft">
+            <p className="relative mt-3 flex items-center gap-2 rounded-xl border border-[#FB7185]/30 bg-[#E11D48]/15 px-3 py-2 text-[13px] font-medium text-hot-soft">
               <TriangleExclamationPoint className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
               These changes add about <span className="num">{formatPkr(costIncrease)}/mo</span> to energy charges.
             </p>
           ) : range.likely === 0 ? (
-            <p className="mt-3 text-[13px] text-muted">No savings yet. Try moving a heavy load out of the evening peak.</p>
+            <p className="relative mt-3 text-[13px] text-muted">No savings yet. Try moving a heavy load out of the evening peak.</p>
           ) : null}
         </div>
       </TiltPanel>
 
-      {/* Slab status: isometric staircase */}
-      <div className="panel p-5">
+      {/* Slab status: unit breakdown bar + isometric staircase */}
+      <div
+        className={`panel p-5 ${
+          result.slabDropped ? "!bg-gradient-to-br !from-[#13251D] !via-[#141A20] !to-[#141A20] ring-1 ring-[#22C55E]/35" : ""
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="eyebrow">Slab status</p>
           {result.slabDropped ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lit-fill px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-lit-soft">
-              <span className="led" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-white shadow-[0_4px_14px_rgba(29,185,84,0.35)]">
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
               Slab-drop unlocked
             </span>
           ) : null}
@@ -100,6 +151,29 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
         <p className="mt-2 text-[24px] font-semibold leading-tight text-ink">
           <span className="num">{simulated.slabLabel}</span> units slab
         </p>
+
+        {/* Multi-segment horizontal unit composition bar */}
+        {mixTotal > 0 ? (
+          <div className="mt-3">
+            <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-[#242E38]" aria-hidden>
+              {mixSegments.map((seg) => (
+                <div
+                  key={seg.label}
+                  style={{ width: `${(seg.value / mixTotal) * 100}%`, backgroundColor: seg.color }}
+                  className="h-full first:rounded-l-full last:rounded-r-full"
+                />
+              ))}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
+              {mixSegments.map((seg) => (
+                <span key={seg.label} className="num inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: seg.color }} aria-hidden />
+                  {seg.label} {formatDecimal(seg.value)}u
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <SlabStaircase
           baselineUnits={baseline.netBillableUnits}
@@ -123,8 +197,10 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
 
         {simulated.netBillableUnits <= PROTECTED_NOTE_MAX_UNITS ? (
           <p
-            className={`mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-[13px] font-medium ${
-              unitsToProtected <= 0 ? "bg-lit-deep text-lit-soft" : "bg-peak-fill text-peak-soft"
+            className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px] font-medium ${
+              unitsToProtected <= 0
+                ? "border-[#22C55E]/30 bg-lit-deep text-lit-soft"
+                : "border-[#F59E0B]/30 bg-peak-fill text-peak-soft"
             }`}
           >
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />
@@ -138,8 +214,8 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
         ) : null}
       </div>
 
-      {/* Peak snapshot: three readouts in one recessed strip */}
-      <div className="well grid grid-cols-3 divide-x divide-hairline">
+      {/* Peak snapshot: three readouts in one dark rounded strip */}
+      <div className="grid grid-cols-3 divide-x divide-white/[0.06] rounded-2xl border border-white/[0.06] bg-[#141A20] shadow-[0_8px_24px_rgba(0,0,0,0.3)]">
         <Readout label="Evening peak units" value={`${formatUnits(baseline.peakGridUnits)} → ${formatUnits(simulated.peakGridUnits)}`} tone="peak" />
         <Readout label="Peak units reduced" value={formatUnits(result.peakUnitsReduced)} tone="lit" />
         <Readout
@@ -184,7 +260,7 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
         <table className="mt-4 w-full text-[11px] min-[360px]:text-[13px]">
           <caption className="sr-only">Original vs simulated bill, in PKR</caption>
           <thead>
-            <tr className="eyebrow border-b border-hairline text-left">
+            <tr className="eyebrow border-b border-white/[0.08] text-left">
               <th scope="col" className="py-2 font-semibold">
                 PKR
               </th>
@@ -207,8 +283,8 @@ export default function ResultsDashboard({ result }: ResultsDashboardProps) {
         </table>
       </div>
 
-      {/* Assumptions: quiet, low tier */}
-      <details className="group rounded-[10px] bg-panel px-4 py-3 text-[13px] text-muted shadow-[var(--shadow-panel-low)]">
+      {/* Assumptions: quiet disclosure */}
+      <details className="group rounded-2xl border border-white/[0.06] bg-panel px-4 py-3 text-[13px] text-muted shadow-[var(--shadow-panel-low)]">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-ink lg:min-h-8 [&::-webkit-details-marker]:hidden">
           Assumptions behind these numbers
           <ChevronDown className="h-4 w-4 text-muted transition-transform duration-200 ease-machine group-open:rotate-180" strokeWidth={1.5} aria-hidden />
@@ -232,7 +308,7 @@ function Readout({ label, value, tone }: { label: string; value: string; tone: "
 function TableRow({ label, before, after, bold = false }: { label: string; before: number; after: number; bold?: boolean }) {
   const diff = after - before;
   return (
-    <tr className={`border-b border-hairline ${bold ? "font-semibold text-ink" : "text-ink"}`}>
+    <tr className={`border-b border-white/[0.06] ${bold ? "font-semibold text-ink" : "text-ink"}`}>
       <th scope="row" className={`py-2 text-left ${bold ? "font-semibold" : "font-medium text-muted"}`}>
         {label}
       </th>

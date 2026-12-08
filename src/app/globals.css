@@ -1,34 +1,33 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* BijliBrain: "Meter room at night"                                   */
-/* One light source, top-left. Emerald is the only lit colour.         */
+/* BijliBrain: Matte Obsidian + Emerald Fintech UI                    */
 /* ------------------------------------------------------------------ */
 
 :root {
-  --canvas: #090d16;
-  --header: #060911;
-  --panel: #111827;
-  --panel-alt: #161f33;
-  --well: #0f172a;
-  --hairline: #1e293b;
-  --input-border: #334155;
+  --canvas: #0a0d10;
+  --header: #0d1116;
+  --panel: #141a20;
+  --panel-alt: #1b232b;
+  --well: #0f1419;
+  --hairline: rgba(255, 255, 255, 0.07);
+  --input-border: rgba(255, 255, 255, 0.1);
 
   --ink: #f8fafc;
-  --muted: #94a3b8;
+  --muted: #8e9aa6;
 
-  --emerald: #10b981;
-  --emerald-soft: #34d399;
-  --emerald-fill: #064e3b;
-  --emerald-deep: #022c22;
+  --emerald: #1db954;
+  --emerald-soft: #4ade80;
+  --emerald-fill: rgba(29, 185, 84, 0.16);
+  --emerald-deep: #11241a;
 
   --amber: #f59e0b;
-  --amber-soft: #fbbf24;
-  --amber-fill: #451a03;
+  --amber-soft: #fcd34d;
+  --amber-fill: rgba(245, 158, 11, 0.14);
 
   --rose: #f43f5e;
   --rose-soft: #fb7185;
-  --rose-fill: #4c0519;
+  --rose-fill: rgba(244, 63, 94, 0.15);
 
   --chart-blue: #3b82f6;
   --chart-violet: #a855f7;
@@ -39,22 +38,13 @@
 
   --ease-machine: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Elevation recipes. Highlights on top/left edges, shadows fall down-right. */
-  --shadow-panel:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 1px 0 0 rgba(255, 255, 255, 0.025), inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-    1px 2px 2px rgba(0, 0, 0, 0.55), 8px 18px 40px -12px rgba(0, 0, 0, 0.7);
-  --shadow-panel-low:
-    inset 0 1px 0 rgba(255, 255, 255, 0.03), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 1px 1px 1px rgba(0, 0, 0, 0.45);
-  --shadow-well:
-    inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 1px 0 2px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.35),
-    0 1px 0 rgba(255, 255, 255, 0.045);
-  --shadow-raised:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 1px 0 0 rgba(255, 255, 255, 0.04), inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-    1px 2px 3px rgba(0, 0, 0, 0.55);
-  --shadow-raised-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-    2px 4px 8px rgba(0, 0, 0, 0.6);
-  --shadow-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.65), inset 1px 0 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  /* Clean obsidian elevation recipes. */
+  --shadow-panel: 0 12px 32px -8px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-panel-low: 0 6px 18px -6px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-well: inset 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-raised-hover: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(34, 197, 94, 0.4);
 }
 
 @theme inline {
@@ -89,18 +79,16 @@
 html {
   color-scheme: dark;
   background: var(--canvas);
+  scroll-behavior: smooth;
 }
 
 body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
-  /* Tier 0: fine grain + a very soft vignette. */
   background-color: var(--canvas);
-  background-image:
-    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.38) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-attachment: fixed, scroll;
+  background-image: radial-gradient(ellipse 100% 60% at 50% 0%, rgba(29, 185, 84, 0.04) 0%, transparent 65%);
+  background-attachment: fixed;
 }
 
 h1,
@@ -125,43 +113,43 @@ h3 {
 /* Quiet scrollbars for inner scroll areas. */
 .quiet-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #334155 transparent;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
 }
 
 @layer components {
-  /* ---------- Tier 1: panels ---------- */
+  /* ---------- Tier 1: cards ---------- */
   .panel {
     background: var(--panel);
-    border-radius: 12px;
+    border-radius: 24px;
     box-shadow: var(--shadow-panel);
   }
   .panel-alt {
     background: var(--panel-alt);
-    border-radius: 10px;
-    box-shadow: var(--shadow-panel);
+    border-radius: 18px;
+    box-shadow: var(--shadow-panel-low);
   }
 
   /* ---------- Tier 2: inset wells ---------- */
   .well {
     background: var(--well);
-    border-radius: 8px;
+    border-radius: 16px;
     box-shadow: var(--shadow-well);
   }
 
-  /* ---------- Tier 3: raised controls ---------- */
+  /* ---------- Tier 3: pill buttons ---------- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 14px;
-    border-radius: 8px;
+    padding: 0 16px;
+    border-radius: 9999px;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.2;
     color: var(--ink);
-    background: linear-gradient(180deg, #243150 0%, #1b2640 100%);
+    background: #1c242c;
     box-shadow: var(--shadow-raised);
     transition:
       transform 180ms var(--ease-machine),
@@ -170,13 +158,12 @@ h3 {
     cursor: pointer;
   }
   .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
+    background: #232d37;
     box-shadow: var(--shadow-raised-hover);
   }
   .btn:active:not(:disabled),
-  .btn[aria-pressed="true"],
-  .btn[aria-checked="true"] {
-    transform: translateY(0);
+  .btn:not(.btn-lit):not(.btn-outline-lit)[aria-pressed="true"],
+  .btn:not(.btn-lit):not(.btn-outline-lit)[aria-checked="true"] {
     background: var(--well);
     box-shadow: var(--shadow-pressed);
   }
@@ -185,24 +172,35 @@ h3 {
     cursor: not-allowed;
   }
   .btn-lit {
-    color: var(--emerald-deep);
-    background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      1px 2px 3px rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    background: #1db954;
+    box-shadow: 0 8px 20px -4px rgba(29, 185, 84, 0.4);
+  }
+  .btn-lit:hover:not(:disabled) {
+    background: #22c55e;
+    box-shadow: 0 10px 24px -4px rgba(34, 197, 94, 0.5);
   }
   .btn-lit:active:not(:disabled) {
-    background: #059669;
+    background: #16a34a;
+  }
+  .btn-outline-lit {
+    background: transparent;
+    color: #22c55e;
+    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.5);
+  }
+  .btn-outline-lit:hover:not(:disabled) {
+    background: rgba(34, 197, 94, 0.1);
+    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.8);
   }
   .btn-quiet {
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--input-border);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     color: var(--muted);
   }
   .btn-quiet:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.04);
     color: var(--ink);
-    box-shadow: inset 0 0 0 1px #475569;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   }
   @media (min-width: 1024px) {
     .btn {
@@ -210,12 +208,12 @@ h3 {
     }
   }
 
-  /* Segmented toggle: recessed track, raised thumb that slides. */
+  /* Segmented toggle: obsidian pill track, sliding pill thumb. */
   .seg {
     position: relative;
     display: inline-flex;
     padding: 3px;
-    border-radius: 9px;
+    border-radius: 9999px;
     background: var(--well);
     box-shadow: var(--shadow-well);
   }
@@ -224,9 +222,9 @@ h3 {
     top: 3px;
     bottom: 3px;
     left: 0;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #2a3856 0%, #1f2b47 100%);
-    box-shadow: var(--shadow-raised);
+    border-radius: 9999px;
+    background: #25313d;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     transition:
       transform 220ms var(--ease-machine),
       width 220ms var(--ease-machine),
@@ -237,10 +235,12 @@ h3 {
     opacity: 1;
   }
   .seg-thumb[data-tone="lit"] {
-    background: linear-gradient(180deg, #0a6b4f 0%, var(--emerald-fill) 100%);
+    background: #1db954;
+    box-shadow: 0 2px 10px rgba(29, 185, 84, 0.35);
   }
   .seg-thumb[data-tone="hot"] {
-    background: linear-gradient(180deg, #6b0a26 0%, var(--rose-fill) 100%);
+    background: #e11d48;
+    box-shadow: 0 2px 10px rgba(225, 29, 72, 0.35);
   }
   .seg-btn {
     position: relative;
@@ -251,8 +251,8 @@ h3 {
     justify-content: center;
     gap: 6px;
     min-height: 38px;
-    padding: 0 12px;
-    border-radius: 6px;
+    padding: 0 13px;
+    border-radius: 9999px;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
@@ -264,7 +264,7 @@ h3 {
     color: var(--ink);
   }
   .seg-btn[aria-checked="true"] {
-    color: var(--ink);
+    color: #ffffff;
   }
   @media (min-width: 1024px) {
     .seg-btn {
@@ -272,15 +272,15 @@ h3 {
     }
   }
 
-  /* Stepper: three joined raised segments. */
+  /* Stepper: sleek obsidian pill. */
   .stepper {
     display: inline-flex;
-    border-radius: 8px;
-    background: linear-gradient(180deg, #243150 0%, #1b2640 100%);
-    box-shadow: var(--shadow-raised);
+    border-radius: 9999px;
+    background: #0f1419;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
   .stepper > * + * {
-    box-shadow: -1px 0 0 rgba(0, 0, 0, 0.45), inset 1px 0 0 rgba(255, 255, 255, 0.05);
+    box-shadow: -1px 0 0 rgba(255, 255, 255, 0.06);
   }
   .stepper-btn {
     display: inline-flex;
@@ -292,23 +292,23 @@ h3 {
     cursor: pointer;
     transition:
       background-color 150ms var(--ease-machine),
-      box-shadow 150ms var(--ease-machine);
+      color 150ms var(--ease-machine);
   }
   .stepper-btn:first-child {
-    border-radius: 8px 0 0 8px;
+    border-radius: 9999px 0 0 9999px;
   }
   .stepper-btn:last-child {
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 9999px 9999px 0;
   }
   .stepper-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.06);
   }
   .stepper-btn:active:not(:disabled) {
-    background: var(--well);
-    box-shadow: var(--shadow-pressed);
+    background: rgba(34, 197, 94, 0.14);
+    color: #4ade80;
   }
   .stepper-btn:disabled {
-    color: #475569;
+    color: #4b5563;
     cursor: not-allowed;
   }
   @media (min-width: 1024px) {
@@ -334,24 +334,22 @@ h3 {
     letter-spacing: -0.03em;
   }
 
-  /* Indicator LED: the one thing that glows, and only just. */
+  /* Status dot. */
   .led {
     display: inline-block;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     flex: none;
     border-radius: 9999px;
-    background: var(--emerald-soft);
-    box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.5),
-      0 0 5px rgba(16, 185, 129, 0.55);
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
   }
   .led-off {
-    background: #334155;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+    background: #475569;
+    box-shadow: none;
   }
 
-  /* Machined slider: recessed track, knurled thumb. */
+  /* Fintech slider: sleek track + 22px circular emerald thumb. */
   .slider {
     -webkit-appearance: none;
     appearance: none;
@@ -361,86 +359,77 @@ h3 {
     background: transparent;
     cursor: pointer;
     --pct: 50%;
-    --fill: #64748b;
+    --fill: #22c55e;
   }
   .slider::-webkit-slider-runnable-track {
-    height: 10px;
-    border-radius: 5px;
-    background: linear-gradient(to right, var(--fill) 0, var(--fill) var(--pct), #080d18 var(--pct), #080d18 100%);
-    box-shadow: var(--shadow-well);
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(to right, var(--fill) 0, var(--fill) var(--pct), #242e38 var(--pct), #242e38 100%);
   }
   .slider::-moz-range-track {
-    height: 10px;
-    border-radius: 5px;
-    background: #080d18;
-    box-shadow: var(--shadow-well);
+    height: 6px;
+    border-radius: 9999px;
+    background: #242e38;
   }
   .slider::-moz-range-progress {
-    height: 10px;
-    border-radius: 5px;
+    height: 6px;
+    border-radius: 9999px;
     background: var(--fill);
   }
   .slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 22px;
-    height: 26px;
+    height: 22px;
     margin-top: -8px;
-    border-radius: 5px;
-    background:
-      repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.55) 0 1px, transparent 1px 4px) 4px 6px / 14px 14px no-repeat,
-      linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      1px 2px 4px rgba(0, 0, 0, 0.65);
-    transition: transform 150ms var(--ease-machine);
+    border-radius: 9999px;
+    background: #22c55e;
+    border: 2px solid #0a0d10;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+    transition:
+      transform 150ms var(--ease-machine),
+      box-shadow 150ms var(--ease-machine);
   }
   .slider::-moz-range-thumb {
     width: 22px;
-    height: 26px;
-    border: 0;
-    border-radius: 5px;
-    background:
-      repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.55) 0 1px, transparent 1px 4px) 4px 6px / 14px 14px no-repeat,
-      linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.7),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-      1px 2px 4px rgba(0, 0, 0, 0.65);
+    height: 22px;
+    border-radius: 9999px;
+    background: #22c55e;
+    border: 2px solid #0a0d10;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
   }
   .slider:hover::-webkit-slider-thumb {
-    transform: translateY(-1px);
+    transform: scale(1.06);
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.3);
   }
   .slider:active::-webkit-slider-thumb {
-    transform: translateY(0);
+    transform: scale(1);
   }
   .slider:focus-visible {
     outline: none;
   }
   .slider:focus-visible::-webkit-slider-thumb {
     outline: 2px solid var(--emerald-soft);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
   .slider:focus-visible::-moz-range-thumb {
     outline: 2px solid var(--emerald-soft);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 
-  /* Text inputs sitting in wells. */
+  /* Text inputs sitting in dark obsidian wells. */
   .field {
     display: flex;
     align-items: center;
     min-height: 44px;
-    border-radius: 8px;
+    border-radius: 16px;
     background: var(--well);
     box-shadow: var(--shadow-well);
     transition: box-shadow 180ms var(--ease-machine);
   }
   .field:focus-within {
     box-shadow:
-      var(--shadow-well),
-      0 0 0 2px var(--canvas),
-      0 0 0 4px var(--emerald-soft);
+      inset 0 0 0 1.5px #22c55e,
+      0 0 0 3px rgba(34, 197, 94, 0.16);
   }
   .field input {
     outline: none;

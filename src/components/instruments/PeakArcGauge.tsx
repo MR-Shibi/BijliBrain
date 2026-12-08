@@ -52,11 +52,11 @@ export default function PeakArcGauge({ window: peak, className = "" }: PeakArcGa
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={className}>
-      {/* recessed track: dark channel with a lit lower lip */}
-      <path d={arc(0, 24)} fill="none" stroke="#1e293b" strokeWidth={11} strokeLinecap="round" />
-      <path d={arc(0, 24)} fill="none" stroke="#070b14" strokeWidth={9} strokeLinecap="round" />
+      {/* recessed track: obsidian channel */}
+      <path d={arc(0, 24)} fill="none" stroke="#232d37" strokeWidth={11} strokeLinecap="round" />
+      <path d={arc(0, 24)} fill="none" stroke="#0a0d10" strokeWidth={9} strokeLinecap="round" />
 
-      <path d={arc(SOLAR_START_H, SOLAR_END_H)} fill="none" stroke="#10b981" strokeWidth={7} />
+      <path d={arc(SOLAR_START_H, SOLAR_END_H)} fill="none" stroke="#22c55e" strokeWidth={7} />
       {bands(start, end).map(([a, b]) => (
         <path key={`${a}-${b}`} d={arc(a, b)} fill="none" stroke="#f59e0b" strokeWidth={7} />
       ))}
@@ -65,10 +65,10 @@ export default function PeakArcGauge({ window: peak, className = "" }: PeakArcGa
       {[0, 6, 12, 18, 24].map((h) => {
         const [x1, y1] = point(h, R - 9);
         const [x2, y2] = point(h, R - 13);
-        return <line key={h} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#475569" strokeWidth={1} />;
+        return <line key={h} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#4b5866" strokeWidth={1} />;
       })}
 
-      <g fill="#94a3b8" fontSize={11} fontFamily="var(--font-mono)" textAnchor="middle">
+      <g fill="#8e9aa6" fontSize={11} fontFamily="var(--font-mono)" textAnchor="middle">
         <text x={CX} y={CY - R + 28}>
           12p
         </text>

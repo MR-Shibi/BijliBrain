@@ -1,5 +1,6 @@
 "use client";
 
+import { Bot, FileText, Plug, TrendingDown } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import ApplianceSimulator from "@/components/ApplianceSimulator";
 import BillInspectorCard from "@/components/BillInspectorCard";
@@ -26,6 +27,15 @@ import type {
   SolarPolicyMode,
 } from "@/types/bijli";
 
+type DockSection = "bill" | "intake-bot" | "simulator" | "results";
+
+const DOCK_ITEMS: readonly { id: DockSection; label: string; icon: typeof FileText }[] = [
+  { id: "bill", label: "Bill", icon: FileText },
+  { id: "intake-bot", label: "Bot", icon: Bot },
+  { id: "simulator", label: "Loads", icon: Plug },
+  { id: "results", label: "Savings", icon: TrendingDown },
+];
+
 export default function Home() {
   const [bill, setBill] = useState<BillData>(SAMPLE_BILLS[0]);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(SAMPLE_BILLS[0].id);
@@ -36,6 +46,7 @@ export default function Home() {
   const [ocrModalOpen, setOcrModalOpen] = useState(false);
   const [intakeBot, setIntakeBot] = useState<IntakeBotState | null>(null);
   const [intakeOpen, setIntakeOpen] = useState(false);
+  const [activeDock, setActiveDock] = useState<DockSection>("bill");
 
   const result: SimulationResult = useMemo(
     () =>
@@ -140,6 +151,12 @@ export default function Home() {
     scrollToIntakeBot();
   };
 
+  const jumpToSection = (id: DockSection) => {
+    setActiveDock(id);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  };
+
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <HeaderBar
@@ -156,14 +173,16 @@ export default function Home() {
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* min-w-0: content can never stretch the grid track wider than the screen. */}
         <div className="min-w-0 space-y-6 lg:col-span-7">
-          <BillInspectorCard
-            bill={bill}
-            activeSampleId={activeSampleId}
-            onBillChange={updateBill}
-            onLoadSample={loadSample}
-            onReset={resetSimulation}
-            onOpenOcrModal={openOcrModal}
-          />
+          <div id="bill" className="scroll-mt-6">
+            <BillInspectorCard
+              bill={bill}
+              activeSampleId={activeSampleId}
+              onBillChange={updateBill}
+              onLoadSample={loadSample}
+              onReset={resetSimulation}
+              onOpenOcrModal={openOcrModal}
+            />
+          </div>
           <BillIntakeBot
             state={intakeBot}
             open={intakeOpen}
@@ -178,27 +197,58 @@ export default function Home() {
             onSolarPolicyChange={setSolarPolicy}
             onSlabCalcModeChange={setSlabCalcMode}
           />
-          <ApplianceSimulator
-            bill={bill}
-            appliances={appliances}
-            batteryAllocation={batteryAllocation}
-            batteryPeakOffsetKwh={result.simulated.batteryPeakOffsetKwh}
-            onBatteryAllocationChange={setBatteryAllocation}
-            onApplianceChange={updateAppliance}
-            onAddAppliance={addAppliance}
-            onRemoveAppliance={removeAppliance}
-          />
+          <div id="simulator" className="scroll-mt-6">
+            <ApplianceSimulator
+              bill={bill}
+              appliances={appliances}
+              batteryAllocation={batteryAllocation}
+              batteryPeakOffsetKwh={result.simulated.batteryPeakOffsetKwh}
+              onBatteryAllocationChange={setBatteryAllocation}
+              onApplianceChange={updateAppliance}
+              onAddAppliance={addAppliance}
+              onRemoveAppliance={removeAppliance}
+            />
+          </div>
         </div>
 
         <aside className="quiet-scroll min-w-0 space-y-5 lg:sticky lg:top-6 lg:col-span-5 lg:-mx-3 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto lg:px-3 lg:pb-8">
-          <ResultsDashboard result={result} />
-          <WhatsAppActionCard plan={actionPlan} />
+          <div id="results" className="scroll-mt-6">
+            <ResultsDashboard result={result} />
+          </div>
+          <div id="plan" className="scroll-mt-6">
+            <WhatsAppActionCard plan={actionPlan} />
+          </div>
         </aside>
       </main>
 
-      <footer className="border-t border-hairline bg-header px-4 py-4 text-center text-[11px] text-muted">
+      <footer className="border-t border-hairline bg-header px-4 py-4 pb-24 text-center text-[11px] text-muted lg:pb-4">
         BijliBrain is an educational estimate, not an official K-Electric, DISCO or NEPRA bill calculation.
       </footer>
+
+      {/* Mobile floating obsidian pill dock */}
+      <nav
+        aria-label="Quick section navigation"
+        className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/[0.08] bg-[#192128]/95 px-2.5 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl lg:hidden"
+      >
+        {DOCK_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activeDock === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => jumpToSection(item.id)}
+              aria-current={active ? "location" : undefined}
+              className={`flex flex-col items-center gap-0.5 rounded-full px-4 py-1.5 transition-colors ${
+                active ? "bg-[#1DB954]/15 text-[#22C55E]" : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              <span className="text-[10px] font-semibold leading-none">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {ocrModalOpen ? (
         <OcrUploadModal onClose={closeOcrModal} onApply={applyParsedBill} fallbackMonth={bill.billingMonth} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Zap } from "lucide-react";
 import PeakArcGauge from "@/components/instruments/PeakArcGauge";
 import SegmentedControl, { type SegmentOption } from "@/components/ui/SegmentedControl";
 import { WAPDA_DEFAULT_TOU } from "@/data/tariffs";
@@ -48,14 +49,19 @@ export default function HeaderBar({
   const endValue = customPeakEnd ?? WAPDA_DEFAULT_TOU.end;
 
   return (
-    <header className="border-b border-hairline bg-header">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div>
-          <h1 className="flex items-center gap-2.5 text-[24px] font-bold leading-none text-ink">
-            <span className="led" aria-hidden />
-            BijliBrain
-          </h1>
-          <p className="mt-1.5 text-[13px] text-muted">Educational Bill-Simulation &amp; Load-Shifting Planner</p>
+    <header className="border-b border-hairline bg-[#0D1116]/90 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div className="flex items-center gap-3.5">
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1DB954]/15 text-[#22C55E] ring-1 ring-[#22C55E]/35 shadow-[0_0_20px_rgba(34,197,94,0.18)]"
+            aria-hidden
+          >
+            <Zap className="h-5 w-5" strokeWidth={2.25} />
+          </span>
+          <div>
+            <h1 className="text-[22px] font-bold leading-none text-ink sm:text-[24px]">BijliBrain</h1>
+            <p className="mt-1 text-[13px] text-muted">Educational Bill-Simulation &amp; Load-Shifting Planner</p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:justify-end">
@@ -66,10 +72,10 @@ export default function HeaderBar({
             </div>
 
             {isWapda ? (
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <label className="eyebrow flex items-center gap-2">
                   Start
-                  <span className="field !min-h-9 px-2">
+                  <span className="field !min-h-9 !rounded-full px-3">
                     <input
                       type="time"
                       value={startValue}
@@ -80,7 +86,7 @@ export default function HeaderBar({
                 </label>
                 <label className="eyebrow flex items-center gap-2">
                   End
-                  <span className="field !min-h-9 px-2">
+                  <span className="field !min-h-9 !rounded-full px-3">
                     <input
                       type="time"
                       value={endValue}
@@ -93,18 +99,18 @@ export default function HeaderBar({
             ) : null}
           </div>
 
-          {/* Active peak window: readout plate + 24-hour dial */}
+          {/* Active peak window: readout pill + 24-hour dial */}
           <div className="flex items-center gap-3">
             <PeakArcGauge window={activePeakWindow} className="h-[72px] w-[119px] shrink-0 sm:h-20 sm:w-[132px]" />
             <div
-              className="rounded-lg bg-peak-fill px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_3px_0_0_var(--amber)]"
+              className="rounded-2xl bg-[#F59E0B]/12 px-3.5 py-2 ring-1 ring-[#F59E0B]/30"
               aria-live="polite"
             >
               <p className="eyebrow !text-peak-soft">{providerName} Peak</p>
               <p className="num mt-0.5 text-[15px] font-semibold text-ink">
                 {formatTime12h(activePeakWindow.start)} – {formatTime12h(activePeakWindow.end)}
               </p>
-              <p className="text-[11px] text-peak-soft">({SEASON_LABEL[season]})</p>
+              <p className="text-[11px] text-peak-soft/85">({SEASON_LABEL[season]})</p>
             </div>
           </div>
         </div>

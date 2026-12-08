@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCheck, ClipboardCopy, Send } from "lucide-react";
+import { Check, CheckCheck, ClipboardCopy, ListChecks, Send } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import SegmentedControl, { type SegmentOption } from "@/components/ui/SegmentedControl";
 import type { ActionPlan } from "@/types/bijli";
@@ -87,21 +87,31 @@ export default function WhatsAppActionCard({ plan }: WhatsAppActionCardProps) {
 
   return (
     <section className="panel p-5" aria-labelledby="whatsapp-card-title">
-      <h2 id="whatsapp-card-title" className="text-[18px] font-semibold text-ink">
-        Bijli Bachat Daily Routine
-      </h2>
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1C242C] text-[#22C55E] ring-1 ring-white/[0.07]">
+          <ListChecks className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+        </span>
+        <h2 id="whatsapp-card-title" className="text-[18px] font-semibold text-ink">
+          Bijli Bachat Daily Routine
+        </h2>
+      </div>
 
-      <ol className="mt-3 divide-y divide-hairline border-y border-hairline">
+      <ol className="mt-4 space-y-2">
         {plan.tips.map((tip, i) => (
-          <li key={tip} className="flex gap-3 py-2.5 text-[13px] text-ink">
-            <span className="num w-5 shrink-0 pt-px text-[11px] font-medium text-lit-soft">{String(i + 1).padStart(2, "0")}</span>
-            <span className="leading-snug">{tip}</span>
+          <li
+            key={tip}
+            className="flex items-start gap-3 rounded-2xl border border-white/[0.04] bg-[#1A222A] px-3.5 py-2.5 text-[13px] text-ink"
+          >
+            <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1DB954]/15 text-[11px] font-bold text-[#4ADE80] ring-1 ring-[#22C55E]/30">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className="pt-0.5 leading-snug">{tip}</span>
           </li>
         ))}
       </ol>
 
       {/* Full-width size container: the toggle shows "Roman Urdu" on very narrow cards. */}
-      <div className="@container mt-5">
+      <div className="@container mt-5 border-t border-hairline pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="eyebrow">WhatsApp Family Card</p>
           <SegmentedControl ariaLabel="Message language" options={LANGUAGE_OPTIONS} value={language} onValueChange={setLanguage} />
@@ -110,10 +120,10 @@ export default function WhatsAppActionCard({ plan }: WhatsAppActionCardProps) {
 
       {/* Chat preview, recessed into the panel */}
       <div
-        className="quiet-scroll mt-3 max-h-80 overflow-y-auto rounded-[10px] bg-wa-canvas px-3 py-3 shadow-[var(--shadow-well)]"
+        className="quiet-scroll mt-3 max-h-80 overflow-y-auto rounded-2xl border border-white/[0.06] bg-wa-canvas px-3 py-3 shadow-[var(--shadow-well)]"
         style={{ backgroundImage: WALLPAPER }}
       >
-        <div className="relative ml-auto w-[94%] rounded-lg rounded-tr-none bg-wa-bubble px-3 pb-5 pt-2 text-[13px] leading-relaxed text-[#e9edef] shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
+        <div className="relative ml-auto w-[94%] rounded-xl rounded-tr-none bg-wa-bubble px-3.5 pb-5 pt-2.5 text-[13px] leading-relaxed text-[#e9edef] shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
           {/* bubble tail */}
           <svg aria-hidden viewBox="0 0 8 13" className="absolute -right-2 top-0 h-[13px] w-2">
             <path d="M0 0h8L0 13z" fill="#005c4b" />
@@ -126,29 +136,29 @@ export default function WhatsAppActionCard({ plan }: WhatsAppActionCardProps) {
               </Fragment>
             ))}
           </div>
-          <span className="num absolute bottom-1 right-2 flex items-center gap-1 text-[11px] text-[#e9edef]/70">
+          <span className="num absolute bottom-1 right-2.5 flex items-center gap-1 text-[11px] text-[#e9edef]/70">
             {PREVIEW_TIME}
             <CheckCheck className="h-3.5 w-3.5 text-[#53bdeb]" strokeWidth={1.5} aria-hidden />
           </span>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3.5 flex flex-wrap gap-2.5">
         <button type="button" onClick={handleCopy} className={`btn flex-1 ${copyState === "failed" ? "!bg-hot-fill !text-hot-soft" : "btn-lit"}`}>
           {copyState === "copied" ? (
             <>
-              <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden /> Copied!
+              <Check className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Copied!
             </>
           ) : copyState === "failed" ? (
             <>Copy failed: select the text above</>
           ) : (
             <>
-              <ClipboardCopy className="h-4 w-4" strokeWidth={1.5} aria-hidden /> Copy WhatsApp Plan
+              <ClipboardCopy className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Copy WhatsApp Plan
             </>
           )}
         </button>
-        <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="btn">
-          <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden /> Open WhatsApp
+        <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline-lit">
+          <Send className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Open WhatsApp
         </a>
       </div>
       <p className="sr-only" aria-live="polite">

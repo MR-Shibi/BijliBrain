@@ -31,9 +31,9 @@ interface SegmentedControlProps<T extends string> {
 }
 
 const SELECTED_TEXT: Record<SegmentTone, string> = {
-  neutral: "",
-  lit: "!text-lit-soft",
-  hot: "!text-hot-soft",
+  neutral: "!text-white",
+  lit: "!text-white",
+  hot: "!text-white",
 };
 
 /** Recessed track with a raised thumb that slides to the selected option. */
