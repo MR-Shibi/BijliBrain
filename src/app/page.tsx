@@ -1,26 +1,41 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import ApplianceSimulator from "@/components/ApplianceSimulator";
 import BillInspectorCard from "@/components/BillInspectorCard";
+import BillIntakeBot from "@/components/BillIntakeBot";
 import HeaderBar from "@/components/HeaderBar";
-import OcrPlaceholderModal from "@/components/OcrPlaceholderModal";
+import OcrUploadModal from "@/components/OcrUploadModal";
 import PolicyAssumptionsBar from "@/components/PolicyAssumptionsBar";
 import ResultsDashboard from "@/components/ResultsDashboard";
+import WhatsAppActionCard from "@/components/WhatsAppActionCard";
 import { DEFAULT_APPLIANCES } from "@/data/appliances";
+import { HERO_DEMO_APPLIANCES, HERO_DEMO_BATTERY_ALLOCATION, HERO_DEMO_BILL_ID } from "@/data/demoScenario";
 import { SAMPLE_BILLS } from "@/data/sampleBills";
+import { generateActionPlan } from "@/lib/actionPlanGenerator";
+import { createInitialIntakeBot, processIntakeUserReply } from "@/lib/intakeBotEngine";
 import { DEFAULT_BATTERY_PEAK_ALLOCATION_PERCENT, runBillSimulation } from "@/lib/tariffEngine";
-import type { ApplianceConfig, BillData, SimulationResult, SlabCalcMode, SolarPolicyMode } from "@/types/bijli";
+import type {
+  ActionPlan,
+  ApplianceConfig,
+  BillData,
+  IntakeBotState,
+  ParsedBillFields,
+  SimulationResult,
+  SlabCalcMode,
+  SolarPolicyMode,
+} from "@/types/bijli";
 
 export default function Home() {
   const [bill, setBill] = useState<BillData>(SAMPLE_BILLS[0]);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(SAMPLE_BILLS[0].id);
-  const [appliances, setAppliances] = useState<ApplianceConfig[]>(DEFAULT_APPLIANCES);
+  const [appliances, setAppliances] = useState<ApplianceConfig[]>(HERO_DEMO_APPLIANCES);
   const [solarPolicy, setSolarPolicy] = useState<SolarPolicyMode>("self_consumption");
   const [slabCalcMode, setSlabCalcMode] = useState<SlabCalcMode>("marginal_rate");
-  const [batteryAllocation, setBatteryAllocation] = useState<number>(DEFAULT_BATTERY_PEAK_ALLOCATION_PERCENT);
+  const [batteryAllocation, setBatteryAllocation] = useState<number>(HERO_DEMO_BATTERY_ALLOCATION);
   const [ocrModalOpen, setOcrModalOpen] = useState(false);
+  const [intakeBot, setIntakeBot] = useState<IntakeBotState | null>(null);
+  const [intakeOpen, setIntakeOpen] = useState(false);
 
   const result: SimulationResult = useMemo(
     () =>
@@ -34,6 +49,11 @@ export default function Home() {
     [bill, appliances, solarPolicy, slabCalcMode, batteryAllocation],
   );
 
+  const actionPlan: ActionPlan = useMemo(
+    () => generateActionPlan(bill, appliances, result, batteryAllocation),
+    [bill, appliances, result, batteryAllocation],
+  );
+
   // Any hand edit means the bill no longer matches a sample exactly.
   const updateBill = (next: BillData) => {
     setBill(next);
@@ -45,6 +65,11 @@ export default function Home() {
     if (!sample) return;
     setBill(sample);
     setActiveSampleId(sample.id);
+    // The KE sample opens on its hero demo plan; other samples keep the current plan.
+    if (sample.id === HERO_DEMO_BILL_ID) {
+      setAppliances(HERO_DEMO_APPLIANCES);
+      setBatteryAllocation(HERO_DEMO_BATTERY_ALLOCATION);
+    }
   };
 
   const resetSimulation = () => {
@@ -56,11 +81,67 @@ export default function Home() {
     setAppliances((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   };
 
+  const addAppliance = (appliance: ApplianceConfig) => {
+    setAppliances((prev) => [...prev, appliance]);
+  };
+
+  const removeAppliance = (id: string) => {
+    setAppliances((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  // ---- Usage Intake Bot -------------------------------------------------
+  const scrollToIntakeBot = () => {
+    requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("intake-bot")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+  };
+
+  const startIntake = () => {
+    setIntakeBot((prev) => prev ?? createInitialIntakeBot(bill, appliances));
+    setIntakeOpen(true);
+  };
+
+  const restartIntake = () => {
+    setIntakeBot(createInitialIntakeBot(bill, appliances));
+    setIntakeOpen(true);
+  };
+
+  // Every bot reply feeds the same state as the manual controls, so the simulation,
+  // routine and WhatsApp messages (useMemo above) recompute automatically.
+  const sendIntakeReply = (userText: string) => {
+    if (!intakeBot) return;
+    const reply = processIntakeUserReply({ state: intakeBot, userText, bill, appliances, batteryAllocation });
+    setIntakeBot(reply.nextState);
+    setAppliances(reply.nextAppliances);
+    setBatteryAllocation(reply.nextBatteryAllocation);
+    if (reply.nextBillPatch && Object.keys(reply.nextBillPatch).length > 0) {
+      updateBill({ ...bill, ...reply.nextBillPatch });
+    }
+  };
+
   const openOcrModal = useCallback(() => setOcrModalOpen(true), []);
   const closeOcrModal = useCallback(() => setOcrModalOpen(false), []);
 
+  // Confirmed OCR values replace the bill's figures (peak-window overrides are kept),
+  // then the Usage Intake Bot starts from the confirmed bill.
+  const applyParsedBill = (fields: ParsedBillFields) => {
+    const providerLabel = fields.provider === "K-Electric" ? "K-Electric" : "WAPDA / DISCO";
+    const confirmedBill: BillData = {
+      ...bill,
+      ...fields,
+      id: `uploaded_${fields.billingMonth}`,
+      title: `Uploaded ${providerLabel} Bill (${fields.billingMonth})`,
+    };
+    updateBill(confirmedBill);
+    setIntakeBot(createInitialIntakeBot(confirmedBill, appliances));
+    setIntakeOpen(true);
+    setOcrModalOpen(false);
+    scrollToIntakeBot();
+  };
+
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-slate-50">
+    <div className="flex min-h-full flex-1 flex-col">
       <HeaderBar
         provider={bill.provider}
         season={bill.season}
@@ -73,7 +154,8 @@ export default function Home() {
       />
 
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="space-y-6 lg:col-span-7">
+        {/* min-w-0: content can never stretch the grid track wider than the screen. */}
+        <div className="min-w-0 space-y-6 lg:col-span-7">
           <BillInspectorCard
             bill={bill}
             activeSampleId={activeSampleId}
@@ -81,6 +163,14 @@ export default function Home() {
             onLoadSample={loadSample}
             onReset={resetSimulation}
             onOpenOcrModal={openOcrModal}
+          />
+          <BillIntakeBot
+            state={intakeBot}
+            open={intakeOpen}
+            onStart={startIntake}
+            onSend={sendIntakeReply}
+            onRestart={restartIntake}
+            onMinimize={() => setIntakeOpen(false)}
           />
           <PolicyAssumptionsBar
             solarPolicy={solarPolicy}
@@ -95,28 +185,24 @@ export default function Home() {
             batteryPeakOffsetKwh={result.simulated.batteryPeakOffsetKwh}
             onBatteryAllocationChange={setBatteryAllocation}
             onApplianceChange={updateAppliance}
+            onAddAppliance={addAppliance}
+            onRemoveAppliance={removeAppliance}
           />
         </div>
 
-        <aside className="space-y-6 lg:col-span-5 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
+        <aside className="quiet-scroll min-w-0 space-y-5 lg:sticky lg:top-6 lg:col-span-5 lg:-mx-3 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto lg:px-3 lg:pb-8">
           <ResultsDashboard result={result} />
-
-          {/* Phase 4 slot: WhatsAppActionCard */}
-          <div className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-5 text-slate-500">
-            <MessageCircle className="h-6 w-6 shrink-0" aria-hidden />
-            <div>
-              <p className="text-sm font-semibold text-slate-700">WhatsApp action plan</p>
-              <p className="text-xs">Share your load-shifting plan with family. Coming in Phase 4.</p>
-            </div>
-          </div>
+          <WhatsAppActionCard plan={actionPlan} />
         </aside>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-hairline bg-header px-4 py-4 text-center text-[11px] text-muted">
         BijliBrain is an educational estimate, not an official K-Electric, DISCO or NEPRA bill calculation.
       </footer>
 
-      <OcrPlaceholderModal open={ocrModalOpen} onClose={closeOcrModal} />
+      {ocrModalOpen ? (
+        <OcrUploadModal onClose={closeOcrModal} onApply={applyParsedBill} fallbackMonth={bill.billingMonth} />
+      ) : null}
     </div>
   );
 }

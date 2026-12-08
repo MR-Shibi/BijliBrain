@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Zap } from "lucide-react";
+import PeakArcGauge from "@/components/instruments/PeakArcGauge";
 import SegmentedControl, { type SegmentOption } from "@/components/ui/SegmentedControl";
 import { WAPDA_DEFAULT_TOU } from "@/data/tariffs";
 import { formatTime12h } from "@/lib/format";
@@ -48,70 +48,64 @@ export default function HeaderBar({
   const endValue = customPeakEnd ?? WAPDA_DEFAULT_TOU.end;
 
   return (
-    <header className="bg-slate-900 text-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-slate-900">
-            <Zap className="h-6 w-6" strokeWidth={2.5} aria-hidden />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">BijliBrain</h1>
-            <p className="text-sm text-slate-300">Educational Bill-Simulation &amp; Load-Shifting Planner</p>
-          </div>
+    <header className="border-b border-hairline bg-header">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div>
+          <h1 className="flex items-center gap-2.5 text-[24px] font-bold leading-none text-ink">
+            <span className="led" aria-hidden />
+            BijliBrain
+          </h1>
+          <p className="mt-1.5 text-[13px] text-muted">Educational Bill-Simulation &amp; Load-Shifting Planner</p>
         </div>
 
-        <div className="flex flex-col gap-3 lg:items-end">
-          <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl
-              ariaLabel="Electricity provider"
-              tone="dark"
-              options={PROVIDER_OPTIONS}
-              value={provider}
-              onValueChange={onProviderChange}
-            />
-            <SegmentedControl
-              ariaLabel="Season"
-              tone="dark"
-              options={SEASON_OPTIONS}
-              value={season}
-              onValueChange={onSeasonChange}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-bold text-slate-900 shadow-sm"
-              aria-live="polite"
-            >
-              <Clock className="h-4 w-4" strokeWidth={2.5} aria-hidden />
-              <span>
-                {providerName} Peak: {formatTime12h(activePeakWindow.start)} – {formatTime12h(activePeakWindow.end)}{" "}
-                <span className="font-semibold">({SEASON_LABEL[season]})</span>
-              </span>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:justify-end">
+          <div className="flex flex-col gap-2 lg:items-end">
+            <div className="flex flex-wrap items-center gap-2">
+              <SegmentedControl ariaLabel="Electricity provider" options={PROVIDER_OPTIONS} value={provider} onValueChange={onProviderChange} />
+              <SegmentedControl ariaLabel="Season" options={SEASON_OPTIONS} value={season} onValueChange={onSeasonChange} />
             </div>
 
             {isWapda ? (
-              <div className="flex items-center gap-2 rounded-xl bg-slate-800 px-3 py-1.5 ring-1 ring-slate-700">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
+              <div className="flex items-center gap-3">
+                <label className="eyebrow flex items-center gap-2">
                   Start
-                  <input
-                    type="time"
-                    value={startValue}
-                    onChange={(e) => e.target.value && onCustomPeakChange(e.target.value, endValue)}
-                    className="rounded-md bg-white px-2 py-1 text-sm font-semibold text-slate-900"
-                  />
+                  <span className="field !min-h-9 px-2">
+                    <input
+                      type="time"
+                      value={startValue}
+                      onChange={(e) => e.target.value && onCustomPeakChange(e.target.value, endValue)}
+                      className="num bg-transparent text-[13px] font-medium normal-case tracking-normal text-ink"
+                    />
+                  </span>
                 </label>
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
+                <label className="eyebrow flex items-center gap-2">
                   End
-                  <input
-                    type="time"
-                    value={endValue}
-                    onChange={(e) => e.target.value && onCustomPeakChange(startValue, e.target.value)}
-                    className="rounded-md bg-white px-2 py-1 text-sm font-semibold text-slate-900"
-                  />
+                  <span className="field !min-h-9 px-2">
+                    <input
+                      type="time"
+                      value={endValue}
+                      onChange={(e) => e.target.value && onCustomPeakChange(startValue, e.target.value)}
+                      className="num bg-transparent text-[13px] font-medium normal-case tracking-normal text-ink"
+                    />
+                  </span>
                 </label>
               </div>
             ) : null}
+          </div>
+
+          {/* Active peak window: readout plate + 24-hour dial */}
+          <div className="flex items-center gap-3">
+            <PeakArcGauge window={activePeakWindow} className="h-[72px] w-[119px] shrink-0 sm:h-20 sm:w-[132px]" />
+            <div
+              className="rounded-lg bg-peak-fill px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_3px_0_0_var(--amber)]"
+              aria-live="polite"
+            >
+              <p className="eyebrow !text-peak-soft">{providerName} Peak</p>
+              <p className="num mt-0.5 text-[15px] font-semibold text-ink">
+                {formatTime12h(activePeakWindow.start)} – {formatTime12h(activePeakWindow.end)}
+              </p>
+              <p className="text-[11px] text-peak-soft">({SEASON_LABEL[season]})</p>
+            </div>
           </div>
         </div>
       </div>

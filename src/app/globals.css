@@ -1,24 +1,480 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* BijliBrain: "Meter room at night"                                   */
+/* One light source, top-left. Emerald is the only lit colour.         */
+/* ------------------------------------------------------------------ */
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --canvas: #090d16;
+  --header: #060911;
+  --panel: #111827;
+  --panel-alt: #161f33;
+  --well: #0f172a;
+  --hairline: #1e293b;
+  --input-border: #334155;
+
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+
+  --emerald: #10b981;
+  --emerald-soft: #34d399;
+  --emerald-fill: #064e3b;
+  --emerald-deep: #022c22;
+
+  --amber: #f59e0b;
+  --amber-soft: #fbbf24;
+  --amber-fill: #451a03;
+
+  --rose: #f43f5e;
+  --rose-soft: #fb7185;
+  --rose-fill: #4c0519;
+
+  --chart-blue: #3b82f6;
+  --chart-violet: #a855f7;
+  --chart-violet-soft: #c084fc;
+
+  --wa-canvas: #0b141a;
+  --wa-bubble: #005c4b;
+
+  --ease-machine: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Elevation recipes. Highlights on top/left edges, shadows fall down-right. */
+  --shadow-panel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 1px 0 0 rgba(255, 255, 255, 0.025), inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    1px 2px 2px rgba(0, 0, 0, 0.55), 8px 18px 40px -12px rgba(0, 0, 0, 0.7);
+  --shadow-panel-low:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 1px 1px 1px rgba(0, 0, 0, 0.45);
+  --shadow-well:
+    inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 1px 0 2px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow-raised:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 1px 0 0 rgba(255, 255, 255, 0.04), inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    1px 2px 3px rgba(0, 0, 0, 0.55);
+  --shadow-raised-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    2px 4px 8px rgba(0, 0, 0, 0.6);
+  --shadow-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.65), inset 1px 0 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-header: var(--header);
+  --color-panel: var(--panel);
+  --color-panel-alt: var(--panel-alt);
+  --color-well: var(--well);
+  --color-hairline: var(--hairline);
+  --color-input-border: var(--input-border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-lit: var(--emerald);
+  --color-lit-soft: var(--emerald-soft);
+  --color-lit-fill: var(--emerald-fill);
+  --color-lit-deep: var(--emerald-deep);
+  --color-peak: var(--amber);
+  --color-peak-soft: var(--amber-soft);
+  --color-peak-fill: var(--amber-fill);
+  --color-hot: var(--rose);
+  --color-hot-soft: var(--rose-soft);
+  --color-hot-fill: var(--rose-fill);
+  --color-chart-blue: var(--chart-blue);
+  --color-chart-violet: var(--chart-violet-soft);
+  --color-wa-canvas: var(--wa-canvas);
+  --color-wa-bubble: var(--wa-bubble);
+  --font-sans: var(--font-schibsted), "Schibsted Grotesk", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", monospace;
+  --ease-machine: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Light-only dashboard: cards are explicitly white for projector contrast. */
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  background: var(--canvas);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  /* Tier 0: fine grain + a very soft vignette. */
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.38) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed, scroll;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+
+/* In the base layer so component rules (.field input, .slider) can replace it with their own ring. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--emerald-soft);
+    outline-offset: 2px;
+  }
+}
+
+::selection {
+  background: var(--emerald-fill);
+  color: var(--ink);
+}
+
+/* Quiet scrollbars for inner scroll areas. */
+.quiet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+@layer components {
+  /* ---------- Tier 1: panels ---------- */
+  .panel {
+    background: var(--panel);
+    border-radius: 12px;
+    box-shadow: var(--shadow-panel);
+  }
+  .panel-alt {
+    background: var(--panel-alt);
+    border-radius: 10px;
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* ---------- Tier 2: inset wells ---------- */
+  .well {
+    background: var(--well);
+    border-radius: 8px;
+    box-shadow: var(--shadow-well);
+  }
+
+  /* ---------- Tier 3: raised controls ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    background: linear-gradient(180deg, #243150 0%, #1b2640 100%);
+    box-shadow: var(--shadow-raised);
+    transition:
+      transform 180ms var(--ease-machine),
+      box-shadow 180ms var(--ease-machine),
+      background-color 180ms var(--ease-machine);
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-raised-hover);
+  }
+  .btn:active:not(:disabled),
+  .btn[aria-pressed="true"],
+  .btn[aria-checked="true"] {
+    transform: translateY(0);
+    background: var(--well);
+    box-shadow: var(--shadow-pressed);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-lit {
+    color: var(--emerald-deep);
+    background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      1px 2px 3px rgba(0, 0, 0, 0.55);
+  }
+  .btn-lit:active:not(:disabled) {
+    background: #059669;
+  }
+  .btn-quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--input-border);
+    color: var(--muted);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px #475569;
+  }
+  @media (min-width: 1024px) {
+    .btn {
+      min-height: 36px;
+    }
+  }
+
+  /* Segmented toggle: recessed track, raised thumb that slides. */
+  .seg {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--well);
+    box-shadow: var(--shadow-well);
+  }
+  .seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #2a3856 0%, #1f2b47 100%);
+    box-shadow: var(--shadow-raised);
+    transition:
+      transform 220ms var(--ease-machine),
+      width 220ms var(--ease-machine),
+      background-color 220ms var(--ease-machine);
+    opacity: 0;
+  }
+  .seg-thumb[data-ready="true"] {
+    opacity: 1;
+  }
+  .seg-thumb[data-tone="lit"] {
+    background: linear-gradient(180deg, #0a6b4f 0%, var(--emerald-fill) 100%);
+  }
+  .seg-thumb[data-tone="hot"] {
+    background: linear-gradient(180deg, #6b0a26 0%, var(--rose-fill) 100%);
+  }
+  .seg-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color 180ms var(--ease-machine);
+    cursor: pointer;
+  }
+  .seg-btn:hover {
+    color: var(--ink);
+  }
+  .seg-btn[aria-checked="true"] {
+    color: var(--ink);
+  }
+  @media (min-width: 1024px) {
+    .seg-btn {
+      min-height: 30px;
+    }
+  }
+
+  /* Stepper: three joined raised segments. */
+  .stepper {
+    display: inline-flex;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #243150 0%, #1b2640 100%);
+    box-shadow: var(--shadow-raised);
+  }
+  .stepper > * + * {
+    box-shadow: -1px 0 0 rgba(0, 0, 0, 0.45), inset 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+  .stepper-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-machine),
+      box-shadow 150ms var(--ease-machine);
+  }
+  .stepper-btn:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  .stepper-btn:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+  .stepper-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .stepper-btn:active:not(:disabled) {
+    background: var(--well);
+    box-shadow: var(--shadow-pressed);
+  }
+  .stepper-btn:disabled {
+    color: #475569;
+    cursor: not-allowed;
+  }
+  @media (min-width: 1024px) {
+    .stepper-btn {
+      width: 34px;
+      min-height: 34px;
+    }
+  }
+
+  /* Small-caps style eyebrow. */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* All figures. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  /* Indicator LED: the one thing that glows, and only just. */
+  .led {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--emerald-soft);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 0 5px rgba(16, 185, 129, 0.55);
+  }
+  .led-off {
+    background: #334155;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Machined slider: recessed track, knurled thumb. */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    --pct: 50%;
+    --fill: #64748b;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 5px;
+    background: linear-gradient(to right, var(--fill) 0, var(--fill) var(--pct), #080d18 var(--pct), #080d18 100%);
+    box-shadow: var(--shadow-well);
+  }
+  .slider::-moz-range-track {
+    height: 10px;
+    border-radius: 5px;
+    background: #080d18;
+    box-shadow: var(--shadow-well);
+  }
+  .slider::-moz-range-progress {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--fill);
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 26px;
+    margin-top: -8px;
+    border-radius: 5px;
+    background:
+      repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.55) 0 1px, transparent 1px 4px) 4px 6px / 14px 14px no-repeat,
+      linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      1px 2px 4px rgba(0, 0, 0, 0.65);
+    transition: transform 150ms var(--ease-machine);
+  }
+  .slider::-moz-range-thumb {
+    width: 22px;
+    height: 26px;
+    border: 0;
+    border-radius: 5px;
+    background:
+      repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.55) 0 1px, transparent 1px 4px) 4px 6px / 14px 14px no-repeat,
+      linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      1px 2px 4px rgba(0, 0, 0, 0.65);
+  }
+  .slider:hover::-webkit-slider-thumb {
+    transform: translateY(-1px);
+  }
+  .slider:active::-webkit-slider-thumb {
+    transform: translateY(0);
+  }
+  .slider:focus-visible {
+    outline: none;
+  }
+  .slider:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--emerald-soft);
+    outline-offset: 2px;
+  }
+  .slider:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--emerald-soft);
+    outline-offset: 2px;
+  }
+
+  /* Text inputs sitting in wells. */
+  .field {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 8px;
+    background: var(--well);
+    box-shadow: var(--shadow-well);
+    transition: box-shadow 180ms var(--ease-machine);
+  }
+  .field:focus-within {
+    box-shadow:
+      var(--shadow-well),
+      0 0 0 2px var(--canvas),
+      0 0 0 4px var(--emerald-soft);
+  }
+  .field input {
+    outline: none;
+  }
+  @media (min-width: 1024px) {
+    .field {
+      min-height: 40px;
+    }
+  }
+}
+
+/* Number inputs: no native spinners; the stepper/keyboard does that job. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .btn:hover:not(:disabled),
+  .slider:hover::-webkit-slider-thumb {
+    transform: none;
+  }
+  [data-tilt] {
+    transform: none !important;
+  }
 }

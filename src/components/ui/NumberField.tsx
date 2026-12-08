@@ -15,8 +15,8 @@ interface NumberFieldProps {
 }
 
 /**
- * Numeric input that keeps a local draft so users can clear or partially type
- * a value ("12.") without it snapping back. Valid values commit instantly.
+ * Numeric input in an inset well. Keeps a local draft so users can clear or
+ * partially type a value ("12.") without it snapping back. Valid values commit instantly.
  */
 export default function NumberField({
   label,
@@ -51,10 +51,10 @@ export default function NumberField({
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+      <label htmlFor={id} className="eyebrow block">
         {label}
       </label>
-      <div className="mt-1 flex items-center rounded-lg border border-slate-300 bg-white focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/20">
+      <div className="field mt-1.5">
         <input
           id={id}
           type="number"
@@ -65,11 +65,11 @@ export default function NumberField({
           value={draft}
           onChange={(e) => commit(e.target.value)}
           onBlur={() => setDraft(String(value))}
-          className="w-full min-w-0 rounded-lg bg-transparent px-3 py-2 text-base font-semibold tabular-nums text-slate-900 outline-none"
+          className="num w-full min-w-0 bg-transparent px-3 text-[15px] font-medium text-ink"
         />
-        {suffix ? <span className="pr-3 text-sm font-medium text-slate-500">{suffix}</span> : null}
+        {suffix ? <span className="pr-3 text-[11px] font-semibold tracking-wide text-muted">{suffix}</span> : null}
       </div>
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[11px] text-muted">{hint}</p> : null}
     </div>
   );
 }
